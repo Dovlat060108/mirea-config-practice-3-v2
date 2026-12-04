@@ -39,7 +39,8 @@ def parse_instruction(item):
     values = tuple(item[name] for name, _, _ in operands)
     for value, (name, _, width) in zip(values, operands):
         if type(value) is not int or not 0 <= value < (1 << width):
-            raise ValueError(f"{op}.{name}: нужно целое от 0 до {(1 << width)-1}")
+            maximum = (1 << width) - 1
+            raise ValueError(f"{op}.{name}: нужно целое от 0 до {maximum}")
     return Instruction(op, values)
 
 

@@ -3,6 +3,7 @@
 from isa import COMMAND_BYTES, REGISTER_COUNT, decode
 
 MEMORY_SIZE = 1 << 17
+BYTE_MAX = 255
 
 
 class Machine:
@@ -44,10 +45,10 @@ class Machine:
             raise ValueError("неизвестная команда")
 
     def run(self):
-        """Fetch commands from unified memory up to the original code boundary."""
+        """Fetch commands from shared memory up to the code boundary."""
         while self.pc < self.code_size:
             cells = self.memory[self.pc:self.pc + COMMAND_BYTES]
-            if any(not 0 <= cell <= 255 for cell in cells):
+            if any(not 0 <= cell <= BYTE_MAX for cell in cells):
                 raise ValueError("повреждена команда в общей памяти")
             instruction = decode(bytes(cells))
             self.pc += COMMAND_BYTES
