@@ -48,3 +48,30 @@ def parse_program(data):
     if not isinstance(data, list):
         raise ValueError("программа должна быть JSON-массивом")
     return [parse_instruction(item) for item in data]
+
+
+def encode(instruction):
+    """Pack low-to-high bit fields in little-endian byte order."""
+    opcode, operands = SPECS[instruction.op]
+    word = opcode
+    for value, (_, shift, _) in zip(instruction.values, operands):
+        word |= value << shift
+    return word.to_bytes(COMMAND_BYTES, "little")
+
+
+def decode(data):
+    """Decode one command, rejecting unknown opcodes and reserved bits."""
+    if len(data) != COMMAND_BYTES:
+        raise ValueError("неполная команда")
+    word = int.from_bytes(data, "little")
+    opcode = word & 7
+    for op, (code, operands) in SPECS.items():
+        if code == opcode:
+            item = {"op": op}
+            for name, shift, width in operands:
+                item[name] = (word >> shift) & ((1 << width) - 1)
+            result = parse_instruction(item)
+            if encode(result) != data:
+                raise ValueError("ненулевые резервные биты")
+            return result
+    raise ValueError(f"неизвестный код операции {opcode}")
