@@ -38,8 +38,10 @@ class Machine:
             source, base, offset = values
             address = self.address(self.registers[base] + offset)
             self.memory[address] = self.registers[source]
+        elif instruction.op == "NE":
+            self.not_equal(*values)
         else:
-            raise ValueError("АЛУ ещё не реализовано")
+            raise ValueError("неизвестная команда")
 
     def run(self):
         """Fetch commands from unified memory up to the original code boundary."""
@@ -58,3 +60,10 @@ class Machine:
         if start > end:
             raise ValueError("начало диапазона больше конца")
         return {str(i): self.memory[i] for i in range(start, end + 1)}
+
+    def not_equal(self, base, target, source):
+        """Compare register D with memory at register B; write boolean to C."""
+        address = self.address(self.registers[base])
+        self.registers[target] = int(
+            self.registers[source] != self.memory[address]
+        )

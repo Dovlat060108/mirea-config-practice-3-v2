@@ -26,3 +26,6 @@ D - смещение. NE: B - регистр адреса памяти, C - ре
 `python3 src/assembler.py examples/copy.json examples/copy.bin`
 `python3 src/interpreter.py examples/copy.bin examples/copy-dump.json 2100 2104`
 Копируются [8,13,21,34,55] с адреса 2048 на 2100. Диапазон дампа включительный.
+
+Этап 4: NE вычисляет `R[C] = int(R[D] != M[R[B]])`.
+Программа alu.json сохраняет 0 для равных и 1 для различных операндов.
